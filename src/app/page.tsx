@@ -31,12 +31,33 @@ export default function DashboardPage() {
 
   const addChannel = async () => {
     try {
+      Swal.fire({
+        title: "Adding channel...",
+        text: "Wait a moment...",
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
       await api.post("/channels/add", { channelUrl, channelName });
       setChannelUrl("");
       setChannelName("");
       fetchChannels();
+      Swal.close();
+
+      Swal.fire({
+        icon: "success",
+        title: "Channel added successfully",
+        showConfirmButton: false,
+        timer: 1500,
+      });
     } catch (err: any) {
-      alert(err.response?.data?.message || "Add channel failed");
+      Swal.close();
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: err.response.data.message,
+      });
     }
   };
 
@@ -52,11 +73,21 @@ export default function DashboardPage() {
     })
       .then(async (result) => {
         if (result.isConfirmed) {
+          Swal.fire({
+            title: "Deleting channel...",
+            text: "Wait a moment...",
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            },
+          });
           try {
             await api.delete(`/channels/delete/${id}`);
             fetchChannels();
+            Swal.close();
             Swal.fire("Deleted!", "Channel has been deleted.", "success");
           } catch (err: any) {
+            Swal.close();
             Swal.fire("Error!", "Failed to delete channel.", "error");
           }
         }
